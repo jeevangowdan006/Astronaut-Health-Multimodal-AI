@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=500, initial-scale=1.0" />
+<title>🚀 Astronaut Health Multimodal AI Chatbot</title>
+<style>
+  body {
+    background: radial-gradient(circle at top, #0b0d25, #000);
+    font-family: 'Poppins', Arial, sans-serif;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  .chat-container {
+    background: rgba(25, 53, 101, 0.98);
+    width: 500px;
+    max-width: 95vw;
+    margin: 40px auto 30px auto;
+    border-radius: 20px;
+    box-shadow: 0 0 30px #00b3ff77;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 15px 0;
+    min-height: 80vh;
+  }
+  .chat-header {
+    padding: 22px;
+    border-radius: 20px 20px 0 0;
+    background: linear-gradient(135deg, #325892 0%, #0b2545 100%);
+    text-align: center;
+    font-size: 1.3em;
+    letter-spacing: 1px;
+  }
+  .chat-box {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding: 18px 18px 6px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 260px;
+    max-height: 350px;
+    background: #143759;
+    border-radius: 0 0 8px 8px;
+  }
+  .message {
+    margin: 6px 0;
+    padding: 9px 18px;
+    border-radius: 14px;
+    max-width: 82%;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .user {
+    background: #1976d2;
+    color: white;
+    align-self: flex-end;
+  }
+  .bot {
+    background: #233d67;
+    color: #fffded;
+    align-self: flex-start;
+  }
+  .input-area {
+    display: flex;
+    gap: 8px;
+    margin: 10px 15px 0 15px;
+  }
+  input[type="text"], input[type="number"] {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1em;
+    outline: none;
+    color: #0b2545;
+    max-width: 140px;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  input[type=number]::-webkit-inner-spin-button, 
+  input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+  }
+  button, #manual-btn {
+    background: #00b3ff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1em;
+    transition: background 0.2s;
+  }
+  button:hover, #manual-btn:hover {
+    background: #0088cc;
+  }
+  #manual-btn {
+    width: 100%;
+    margin: 10px auto 0 auto;
+    background: #325892;
+    display: block;
+    border-radius: 10px;
+  }
+  #manual-section {
+    margin: 12px 0 0 0;
+    display: none;
+    background: #193565E0;
+    padding: 18px 23px;
+    border-radius: 12px;
+    font-size: 0.98em;
+  }
+  #manual-section h3 {
+    color: #e6c229;
+    margin-top: 0;
+  }
+  .manual-list {
+    list-style-type: circle;
+    margin-left: 18px;
+    margin-bottom: 10px;
+  }
+  /* Form label styling */
+  label {
+    font-size: 0.9em;
+    margin-bottom: 4px;
+    user-select: none;
+    color: #e0e0e0;
+  }
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    margin-right: 8px;
+  }
+  #form-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 10px 15px 10px 15px;
+    background: #244a7c;
+    border-radius: 12px;
+    margin: 10px 15px 0 15px;
+  }
+  #send-health-btn {
+    margin-top: 10px;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+<div class="chat-container">
+  <div class="chat-header">
+    🧑‍🚀 Astronaut Health Multimodal AI Chatbot
+  </div>
+  <div class="chat-box" id="chat-box">
+    <div class="message bot">👩‍🚀 Hello Astronaut! You can enter your health readings below or type your questions.<br>For detailed protocols, click <b>Manuals</b>.</div>
+  </div>
+
+  <!-- Health data input form -->
+  <div id="form-inputs" aria-label="Astronaut Health Inputs">
+    <div class="form-row">
+      <label for="bp-systolic">BP Systolic (mmHg)</label>
+      <input type="number" id="bp-systolic" placeholder="e.g., 120" min="40" max="250" />
+    </div>
+    <div class="form-row">
+      <label for="bp-diastolic">BP Diastolic (mmHg)</label>
+      <input type="number" id="bp-diastolic" placeholder="e.g., 80" min="30" max="150" />
+    </div>
+    <div class="form-row">
+      <label for="sugar">Sugar (mg/dL)</label>
+      <input type="number" id="sugar" placeholder="e.g., 95" min="30" max="400" />
+    </div>
+    <div class="form-row">
+      <label for="heart-rate">Heart Rate (bpm)</label>
+      <input type="number" id="heart-rate" placeholder="e.g., 72" min="30" max="200" />
+    </div>
+    <div class="form-row">
+      <label for="oxygen-sat">Oxygen Saturation (%)</label>
+      <input type="number" id="oxygen-sat" placeholder="e.g., 98" min="70" max="100" />
+    </div>
+    <div class="form-row">
+      <label for="temperature">Temperature (°F)</label>
+      <input type="number" id="temperature" placeholder="e.g., 98.6" min="90" max="110" step="0.1" />
+    </div>
+  </div>
+  <button id="send-health-btn">Send Health Data</button>
+
+  <div class="input-area" style="margin-top:5px;">
+    <input type="text" id="user-input" placeholder="Or enter a question or command..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+  <button id="manual-btn" aria-expanded="false">Open Space Health Manuals 📚</button>
+  <div id="manual-section" aria-hidden="true">
+    <h3>Space Health Manuals</h3>
+    <ul class="manual-list">
+      <li><strong>Vital Monitoring:</strong> Heart rate, blood pressure, O<sub>2</sub> sat, hydration recommendations.</li>
+      <li><strong>Bone & Muscle Health:</strong> Daily resistive exercise and muscle/joint checks for atrophy & osteoporosis prevention.</li>
+      <li><strong>Nutrition:</strong> Balanced rations, vitamin D/calcium, and fluid management tips.</li>
+      <li><strong>Psycho-social Support:</strong> Mental health routines, isolation coping, & emergency contact procedures.</li>
+      <li><strong>Medical Emergencies:</strong> Acute illness/injury steps, med kit inventory, real-time ground support link.</li>
+    </ul>
+    <p><em>Important:</em> Manuals are designed for astronaut and space medical professional use.</p>
+  </div>
+</div>
+
+<script>
+  const chatBox = document.getElementById("chat-box");
+  const userInput = document.getElementById("user-input");
+  const manualBtn = document.getElementById("manual-btn");
+  const manualSection = document.getElementById("manual-section");
+
+  // Health input fields
+  const bpSystolicInput = document.getElementById("bp-systolic");
+  const bpDiastolicInput = document.getElementById("bp-diastolic");
+  const sugarInput = document.getElementById("sugar");
+  const heartRateInput = document.getElementById("heart-rate");
+  const oxygenSatInput = document.getElementById("oxygen-sat");
+  const temperatureInput = document.getElementById("temperature");
+  const sendHealthBtn = document.getElementById("send-health-btn");
+
+  manualBtn.onclick = function () {
+    const expanded = manualBtn.getAttribute("aria-expanded") === "true";
+    manualSection.style.display = expanded ? "none" : "block";
+    manualBtn.textContent = expanded
+      ? "Open Space Health Manuals 📚"
+      : "Close Space Health Manuals 📕";
+    manualBtn.setAttribute("aria-expanded", !expanded);
+    manualSection.setAttribute("aria-hidden", expanded);
+  };
+
+  function appendMessage(sender, message) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = message ${sender};
+    msgDiv.innerHTML = message;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function sendMessage() {
+    const message = userInput.value.trim();
+    if (message === "") return;
+    appendMessage("user", message);
+    userInput.value = "";
+
+    setTimeout(() => {
+      appendMessage("bot", getBotResponse(message));
+    }, 650);
+  }
+
+  sendHealthBtn.onclick = function () {
+    // Collect input values
+    const bpSys = parseInt(bpSystolicInput.value);
+    const bpDia = parseInt(bpDiastolicInput.value);
+    const sugar = parseInt(sugarInput.value);
+    const heartRate = parseInt(heartRateInput.value);
+    const oxygenSat = parseInt(oxygenSatInput.value);
+    const temp = parseFloat(temperatureInput.value);
+
+    // Validate at least one input
+    if (
+      isNaN(bpSys) && isNaN(bpDia) && isNaN(sugar) &&
+      isNaN(heartRate) && isNaN(oxygenSat) && isNaN(temp)
+    ) {
+      alert("Please enter at least one health parameter.");
+      return;
+    }
+
+    // Create summary message for chat
+    let userMsgParts = [];
+    if (!isNaN(bpSys) && !isNaN(bpDia)) userMsgParts.push(BP: ${bpSys}/${bpDia});
+    if (!isNaN(sugar)) userMsgParts.push(Sugar: ${sugar} mg/dL);
+    if (!isNaN(heartRate)) userMsgParts.push(Heart Rate: ${heartRate} bpm);
+    if (!isNaN(oxygenSat)) userMsgParts.push(Oxygen Saturation: ${oxygenSat}%);
+    if (!isNaN(temp)) userMsgParts.push(Temperature: ${temp} °F);
+
+    const userMsg = userMsgParts.join(", ");
+    appendMessage("user", userMsg);
+
+    // Clear inputs
+    bpSystolicInput.value = "";
+    bpDiastolicInput.value = "";
+    sugarInput.value = "";
+    heartRateInput.value = "";
+    oxygenSatInput.value = "";
+    temperatureInput.value = "";
+
+    // AI responds with health analysis
+    setTimeout(() => {
+      const analysis = analyzeHealthData({
+        bpSys,
+        bpDia,
+        sugar,
+        heartRate,
+        oxygenSat,
+        temp
+      });
+      appendMessage("bot", analysis);
+    }, 800);
+  };
+
+  // Health analysis function returns a detailed AI-style response
+  function analyzeHealthData(data) {
+    let feedback = [];
+
+    // BP analysis
+    if (!isNaN(data.bpSys) && !isNaN(data.bpDia)) {
+      if (data.bpSys > 140 || data.bpDia > 90) {
+        feedback.push(⚠ High blood pressure detected (${data.bpSys}/${data.bpDia}). Practice relaxation and inform medical team if persistent.);
+      } else if (data.bpSys < 90 || data.bpDia < 60) {
+        feedback.push(🩺 Low blood pressure detected (${data.bpSys}/${data.bpDia}). Maintain hydration and monitor symptoms closely.);
+      } else {
+        feedback.push(✅ Blood pressure (${data.bpSys}/${data.bpDia}) is within normal range for space conditions.);
+      }
+    }
+
+    // Sugar analysis
+    if (!isNaN(data.sugar)) {
+      if (data.sugar > 140) {
+        feedback.push(⚠ Elevated blood sugar level (${data.sugar} mg/dL). Limit simple carbs and follow exercise protocol.);
+      } else if (data.sugar < 70) {
+        feedback.push(🍫 Low blood sugar level (${data.sugar} mg/dL). Use quick sugar sources and notify mission doctor.);
+      } else {
+        feedback.push(✅ Blood sugar (${data.sugar} mg/dL) is normal.);
+      }
+    }
+
+    // Heart rate analysis
+    if (!isNaN(data.heartRate)) {
+      if (data.heartRate < 50) {
+        feedback.push(🩺 Low heart rate (${data.heartRate} bpm). Report dizziness or unusual fatigue immediately.);
+      } else if (data.heartRate > 110) {
+        feedback.push(⚠ High heart rate (${data.heartRate} bpm). Rest, deep breathing, and report abnormalities.);
+      } else {
+        feedback.push(✅ Heart rate (${data.heartRate} bpm) is normal.);
+      }
+    }
+
+    // Oxygen saturation analysis
+    if (!isNaN(data.oxygenSat)) {
+      if (data.oxygenSat < 92) {
+        feedback.push(🚨 Low oxygen saturation (${data.oxygenSat}%). Initiate emergency protocol and notify medical control.);
+      } else {
+        feedback.push(✅ Oxygen saturation (${data.oxygenSat}%) within safe limits.);
+      }
+    }
+
+    // Temperature analysis
+    if (!isNaN(data.temp)) {
+      if (data.temp > 100.4) {
+        feedback.push(🤒 Elevated temperature (${data.temp} °F). Monitor fever and consult medical personnel.);
+      } else if (data.temp < 95.0) {
+        feedback.push(🧊 Low body temperature (${data.temp} °F). Keep warm and notify medical team if persists.);
+      } else {
+        feedback.push(✅ Body temperature (${data.temp} °F) is normal.);
+      }
+    }
+
+    // If no feedback made somehow
+    if(feedback.length === 0){
+      return "ℹ No valid health data provided for analysis.";
+    }
+
+    return feedback.join("<br>");
+  }
+
+  // Similarly handle text input queries
+  function getBotResponse(input) {
+    input = input.toLowerCase();
+
+    if (input.includes("manual") || input.includes("guide")) {
+      manualSection.style.display = "block";
+      manualBtn.textContent = "Close Space Health Manuals 📕";
+      manualBtn.setAttribute("aria-expanded", "true");
+      manualSection.setAttribute("aria-hidden", "false");
+      return "📚 Opening the astronaut health manuals. Use the button above to close.";
+    }
+
+    // Blood pressure & sugar extracted from text
+    let bpMatch = input.match(/\b(\d{2,3})\/(\d{2,3})\b/);
+    let sugarMatch = input.match(/(?:sugar|glucose)[^\d]*(\d{2,3})/);
+    if (bpMatch || sugarMatch) {
+      let bpSys = bpMatch ? parseInt(bpMatch[1]) : NaN;
+      let bpDia = bpMatch ? parseInt(bpMatch[2]) : NaN;
+      let sugar = sugarMatch ? parseInt(sugarMatch[1]) : NaN;
+      return analyzeHealthData({bpSys, bpDia, sugar});
+    }
+
+    // Additional keyword logic simplified
+    if (input.includes("hydration")) {
+      return "💧 Hydration is key in space. Aim for 2.5L water daily; monitor urine color.";
+    }
+    if (input.includes("exercise")) {
+      return "🏋 Exercise twice daily focusing on resistance to prevent muscle loss.";
+    }
+    if (input.includes("mental") || input.includes("psych")) {
+      return "🧠 Monitor mental health frequently; journal feelings; keep communication open.";
+    }
+    if (input.includes("emergency")) {
+      return "🚨 In emergencies, follow protocol: isolate, use medikit, and contact ground control.";
+    }
+
+    // General fallback
+    return "🛰 Please enter health readings or ask questions like 'My blood pressure is 120/80' or 'Show exercise tips'.";
+  }
+
+  userInput.addEventListener("keyup", (event) => {
+    if (event.key === "Enter") sendMessage();
+  });
+</script>
+</body>
+</html>
